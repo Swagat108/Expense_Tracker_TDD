@@ -106,3 +106,38 @@ describe('unknown routes', () => {
     expect(res.body.stack).toBeUndefined();
   });
 });
+
+describe('GET /api/expenses', () => {
+  test('returns 200 with an empty array when no expenses exist', async () => {
+    const res = await request(app).get('/api/expenses');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  test('returns 200 with expenses sorted by date descending and amounts in rupees', async () => {
+    await request(app).post('/api/expenses').send({
+      title: 'Old Expense',
+      amount: 100.5,
+      category: 'Food',
+      date: '2026-01-10',
+    });
+    await request(app).post('/api/expenses').send({
+      title: 'Latest Expense',
+      amount: 250.25,
+      category: 'Travel',
+      date: '2026-03-20',
+    });
+
+    const res = await request(app).get('/api/expenses');
+
+    expect(res.status).toBe(200);
+    expect(res.body.length).toBe(2);
+    expect(res.body[0].title).toBe('Latest Expense');
+    expect(res.body[0].amount).toBe(250.25);
+    expect(res.body[0].date).toBe('2026-03-20');
+    expect(res.body[1].title).toBe('Old Expense');
+    expect(res.body[1].amount).toBe(100.5);
+    expect(res.body[1].date).toBe('2026-01-10');
+  });
+});
