@@ -3,6 +3,7 @@ const { toPaise } = require('./money');
 const MAX_TITLE_LENGTH = 100;
 const MAX_CATEGORY_LENGTH = 50;
 const DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+const MONTH_REGEX = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function isLeapYear(year) {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
@@ -93,9 +94,17 @@ function validateExpensePatch(input) {
   return update;
 }
 
+function validateMonth(month) {
+  if (typeof month !== 'string' || !MONTH_REGEX.test(month)) {
+    throw new Error('month must be in YYYY-MM format');
+  }
+  return month;
+}
+
 module.exports = {
   MAX_TITLE_LENGTH,
   MAX_CATEGORY_LENGTH,
   validateExpenseInput,
   validateExpensePatch,
+  validateMonth,
 };
