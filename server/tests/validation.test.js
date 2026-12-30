@@ -1,6 +1,7 @@
 const {
   validateExpenseInput,
   validateExpensePatch,
+  validateMonth,
   MAX_TITLE_LENGTH,
   MAX_CATEGORY_LENGTH,
 } = require('../src/utils/validation');
@@ -97,6 +98,34 @@ describe('validateExpensePatch', () => {
   test('rejects invalid values in provided patch fields', () => {
     for (const bad of [{ title: '   ' }, { category: '' }, { amount: -5 }, { date: '2025-02-29' }]) {
       expect(() => validateExpensePatch(bad)).toThrow();
+    }
+  });
+});
+
+describe('validateMonth', () => {
+  test('accepts valid YYYY-MM strings', () => {
+    expect(validateMonth('2026-01')).toBe('2026-01');
+    expect(validateMonth('2024-02')).toBe('2024-02');
+    expect(validateMonth('2026-12')).toBe('2026-12');
+  });
+
+  test('rejects invalid month strings and non-strings', () => {
+    const badMonths = [
+      undefined,
+      null,
+      202601,
+      '',
+      '2026-00',
+      '2026-13',
+      '2026-1',
+      '2026-01-01',
+      '01-2026',
+      ' 2026-01',
+      '2026-01 ',
+      'abcd-ef',
+    ];
+    for (const month of badMonths) {
+      expect(() => validateMonth(month)).toThrow();
     }
   });
 });
