@@ -1,6 +1,7 @@
 const Expense = require('../models/expense.model');
 const { fromPaise } = require('../utils/money');
 const { validateExpenseInput } = require('../utils/validation');
+const { AppError } = require('../utils/errors');
 
 function toResponse(doc) {
   return {
@@ -12,13 +13,22 @@ function toResponse(doc) {
   };
 }
 
+function validateOrThrow(fn, value) {
+  try {
+    return fn(value);
+  } catch (err) {
+    throw new AppError(400, err.message);
+  }
+}
+
 async function createExpense(input) {
-  const data = validateExpenseInput(input);
+  const data = validateOrThrow(validateExpenseInput, input);
   const created = await Expense.create(data);
   return toResponse(created);
 }
 
 module.exports = {
   toResponse,
+  validateOrThrow,
   createExpense,
 };
