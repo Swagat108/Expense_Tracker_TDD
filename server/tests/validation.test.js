@@ -22,4 +22,57 @@ describe('validateExpenseInput', () => {
     expect(MAX_TITLE_LENGTH).toBe(100);
     expect(MAX_CATEGORY_LENGTH).toBe(50);
   });
+
+  test('rejects non-object input', () => {
+    for (const bad of [null, undefined, 'str', 42, []]) {
+      expect(() => validateExpenseInput(bad)).toThrow();
+    }
+  });
+
+  test('rejects invalid title values', () => {
+    const base = { amount: 50, category: 'Food', date: '2026-01-15' };
+    for (const title of [undefined, null, 123, '', '   ', 'a'.repeat(MAX_TITLE_LENGTH + 1)]) {
+      expect(() => validateExpenseInput({ ...base, title })).toThrow();
+    }
+  });
+
+  test('rejects invalid category values', () => {
+    const base = { title: 'Lunch', amount: 50, date: '2026-01-15' };
+    for (const category of [undefined, null, 123, '', '   ', 'a'.repeat(MAX_CATEGORY_LENGTH + 1)]) {
+      expect(() => validateExpenseInput({ ...base, category })).toThrow();
+    }
+  });
+
+  test('rejects invalid or non-existent calendar dates', () => {
+    const base = { title: 'Lunch', amount: 50, category: 'Food' };
+    const badDates = [
+      undefined,
+      null,
+      20260115,
+      '',
+      '2026-1-5',
+      '15-01-2026',
+      '2026-01-15T00:00:00Z',
+      '2026-00-10',
+      '2026-13-01',
+      '2026-01-00',
+      '2026-01-32',
+      '2023-02-29',
+      '2024-04-31',
+      '1900-02-29',
+    ];
+    for (const date of badDates) {
+      expect(() => validateExpenseInput({ ...base, date })).toThrow();
+    }
+  });
+
+  test('accepts valid leap day on century leap year', () => {
+    const result = validateExpenseInput({
+      title: 'Leap gift',
+      amount: 100,
+      category: 'Misc',
+      date: '2000-02-29',
+    });
+    expect(result.date).toBe('2000-02-29');
+  });
 });
