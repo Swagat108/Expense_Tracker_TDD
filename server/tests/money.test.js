@@ -17,4 +17,30 @@ describe('money conversion', () => {
     expect(fromPaise(1)).toBe(0.01);
     expect(fromPaise(0)).toBe(0);
   });
+
+  test('rejects invalid rupee amounts', () => {
+    const invalidValues = [
+      0,
+      -0.01,
+      -100,
+      '10',
+      '19.99',
+      null,
+      undefined,
+      true,
+      {},
+      NaN,
+      Infinity,
+      -Infinity,
+      1.234,
+      1.005,
+      1e-7,
+      90071992547410,
+      Number.MAX_SAFE_INTEGER,
+    ];
+
+    for (const value of invalidValues) {
+      expect(() => toPaise(value)).toThrow();
+    }
+  });
 });
