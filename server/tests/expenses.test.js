@@ -49,4 +49,60 @@ describe('POST /api/expenses', () => {
     const hasDateIndex = indexes.some(([fields]) => fields.date === 1);
     expect(hasDateIndex).toBe(true);
   });
+
+  test('returns 400 with consistent error body for invalid input and never exposes stack', async () => {
+    const invalidPayloads = [
+      { title: '', amount: 100, category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: 0, category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: -50, category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: '50', category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: 10.123, category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: 50, category: '   ', date: '2026-03-15' },
+      { title: 'Lunch', amount: 50, category: 'Food', date: '2025-02-29' },
+    ];
+
+    for (const payload of invalidPayloads) {
+      const res = await request(app).post('/api/expenses').send(payload);
+      expect(res.status).toBe(400);
+      expect(typeof res.body.error).toBe('string');
+      expect(res.body.stack).toBeUndefined();
+    }
+  });
+
+  test('returns 400 with consistent error body for malformed JSON', async () => {
+    const res = await request(app)
+      .post('/api/expenses')
+      .set('Content-Type', 'application/json')
+      .send('{"title": "broken"');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Invalid JSON payload' });
+    expect(res.body.stack).toBeUndefined();
+  });
+
+  test('returns 500 without stack trace on unexpected server error', async () => {
+    const spy = jest.spyOn(Expense, 'create').mockRejectedValueOnce(new Error('DB failure'));
+
+    const res = await request(app).post('/api/expenses').send({
+      title: 'Tea',
+      amount: 20,
+      category: 'Food',
+      date: '2026-03-15',
+    });
+
+    spy.mockRestore();
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(res.body.stack).toBeUndefined();
+  });
+});
+
+describe('unknown routes', () => {
+  test('returns 404 with consistent error body', async () => {
+    const res = await request(app).get('/api/does-not-exist');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Route not found' });
+    expect(res.body.stack).toBeUndefined();
+  });
 });
