@@ -1,5 +1,6 @@
 const {
   validateExpenseInput,
+  validateExpensePatch,
   MAX_TITLE_LENGTH,
   MAX_CATEGORY_LENGTH,
 } = require('../src/utils/validation');
@@ -74,5 +75,28 @@ describe('validateExpenseInput', () => {
       date: '2000-02-29',
     });
     expect(result.date).toBe('2000-02-29');
+  });
+});
+
+describe('validateExpensePatch', () => {
+  test('validates partial update fields and converts amount to paise', () => {
+    expect(validateExpensePatch({ title: '  Coffee  ' })).toEqual({ title: 'Coffee' });
+    expect(validateExpensePatch({ amount: 12.75 })).toEqual({ amountPaise: 1275 });
+    expect(validateExpensePatch({ category: '  Snacks  ', date: '2026-06-30' })).toEqual({
+      category: 'Snacks',
+      date: '2026-06-30',
+    });
+  });
+
+  test('rejects non-object, empty, or id-changing patch payloads', () => {
+    for (const bad of [null, undefined, 'str', [], {}, { unknown: 1 }, { id: 'abc' }, { _id: 'abc' }]) {
+      expect(() => validateExpensePatch(bad)).toThrow();
+    }
+  });
+
+  test('rejects invalid values in provided patch fields', () => {
+    for (const bad of [{ title: '   ' }, { category: '' }, { amount: -5 }, { date: '2025-02-29' }]) {
+      expect(() => validateExpensePatch(bad)).toThrow();
+    }
   });
 });
