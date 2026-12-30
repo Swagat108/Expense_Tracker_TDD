@@ -27,8 +27,14 @@ async function createExpense(input) {
   return toResponse(created);
 }
 
+async function listExpenses() {
+  const docs = await Expense.find({}).sort({ date: -1, createdAt: -1 }).lean();
+  return docs.map(toResponse);
+}
+
 module.exports = {
   toResponse,
   validateOrThrow,
   createExpense,
+  listExpenses,
 };
