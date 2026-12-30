@@ -2,13 +2,66 @@ const { toPaise } = require('./money');
 
 const MAX_TITLE_LENGTH = 100;
 const MAX_CATEGORY_LENGTH = 50;
+const DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function daysInMonth(year, month) {
+  if (month === 2) {
+    return isLeapYear(year) ? 29 : 28;
+  }
+  if (month === 4 || month === 6 || month === 9 || month === 11) {
+    return 30;
+  }
+  return 31;
+}
+
+function validateTextField(value, fieldName, maxLength) {
+  if (typeof value !== 'string') {
+    throw new Error(`${fieldName} must be a non-empty string`);
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    throw new Error(`${fieldName} is required`);
+  }
+  if (trimmed.length > maxLength) {
+    throw new Error(`${fieldName} must be at most ${maxLength} characters`);
+  }
+  return trimmed;
+}
+
+function validateDate(value) {
+  if (typeof value !== 'string') {
+    throw new Error('date must be a YYYY-MM-DD string');
+  }
+  const match = DATE_REGEX.exec(value);
+  if (!match) {
+    throw new Error('date must be in YYYY-MM-DD format');
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+    throw new Error('date must be a valid calendar date');
+  }
+  return value;
+}
+
+function isPlainObject(input) {
+  return input !== null && typeof input === 'object' && !Array.isArray(input);
+}
 
 function validateExpenseInput(input) {
+  if (!isPlainObject(input)) {
+    throw new Error('Expense payload must be an object');
+  }
   return {
-    title: input.title.trim(),
+    title: validateTextField(input.title, 'title', MAX_TITLE_LENGTH),
     amountPaise: toPaise(input.amount),
-    category: input.category.trim(),
-    date: input.date,
+    category: validateTextField(input.category, 'category', MAX_CATEGORY_LENGTH),
+    date: validateDate(input.date),
   };
 }
 
