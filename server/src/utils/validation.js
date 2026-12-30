@@ -65,8 +65,37 @@ function validateExpenseInput(input) {
   };
 }
 
+function validateExpensePatch(input) {
+  if (!isPlainObject(input)) {
+    throw new Error('Expense patch payload must be an object');
+  }
+  if ('id' in input || '_id' in input) {
+    throw new Error('id cannot be changed');
+  }
+
+  const update = {};
+  if ('title' in input) {
+    update.title = validateTextField(input.title, 'title', MAX_TITLE_LENGTH);
+  }
+  if ('category' in input) {
+    update.category = validateTextField(input.category, 'category', MAX_CATEGORY_LENGTH);
+  }
+  if ('amount' in input) {
+    update.amountPaise = toPaise(input.amount);
+  }
+  if ('date' in input) {
+    update.date = validateDate(input.date);
+  }
+
+  if (Object.keys(update).length === 0) {
+    throw new Error('At least one valid field must be provided');
+  }
+  return update;
+}
+
 module.exports = {
   MAX_TITLE_LENGTH,
   MAX_CATEGORY_LENGTH,
   validateExpenseInput,
+  validateExpensePatch,
 };
