@@ -1,0 +1,143 @@
+const request = require('supertest');
+const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const app = require('../src/app');
+const Expense = require('../src/models/expense.model');
+
+let mongoServer;
+
+beforeAll(async () => {
+  mongoServer = await MongoMemoryServer.create();
+  await mongoose.connect(mongoServer.getUri());
+});
+
+afterEach(async () => {
+  await Expense.deleteMany({});
+});
+
+afterAll(async () => {
+  await mongoose.disconnect();
+  await mongoServer.stop();
+});
+
+describe('POST /api/expenses', () => {
+  test('creates an expense, stores integer amountPaise, and returns 201 with rupee amount', async () => {
+    const res = await request(app)
+      .post('/api/expenses')
+      .send({
+        title: '  Metro Card  ',
+        amount: 199.99,
+        category: '  Transport  ',
+        date: '2026-03-15',
+      });
+
+    expect(res.status).toBe(201);
+    expect(typeof res.body.id).toBe('string');
+    expect(res.body).toEqual({
+      id: res.body.id,
+      title: 'Metro Card',
+      amount: 199.99,
+      category: 'Transport',
+      date: '2026-03-15',
+    });
+
+    const saved = await Expense.findById(res.body.id).lean();
+    expect(saved.amountPaise).toBe(19999);
+    expect(saved.date).toBe('2026-03-15');
+
+    const indexes = Expense.schema.indexes();
+    const hasDateIndex = indexes.some(([fields]) => fields.date === 1);
+    expect(hasDateIndex).toBe(true);
+  });
+
+  test('returns 400 with consistent error body for invalid input and never exposes stack', async () => {
+    const invalidPayloads = [
+      { title: '', amount: 100, category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: 0, category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: -50, category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: '50', category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: 10.123, category: 'Food', date: '2026-03-15' },
+      { title: 'Lunch', amount: 50, category: '   ', date: '2026-03-15' },
+      { title: 'Lunch', amount: 50, category: 'Food', date: '2025-02-29' },
+    ];
+
+    for (const payload of invalidPayloads) {
+      const res = await request(app).post('/api/expenses').send(payload);
+      expect(res.status).toBe(400);
+      expect(typeof res.body.error).toBe('string');
+      expect(res.body.stack).toBeUndefined();
+    }
+  });
+
+  test('returns 400 with consistent error body for malformed JSON', async () => {
+    const res = await request(app)
+      .post('/api/expenses')
+      .set('Content-Type', 'application/json')
+      .send('{"title": "broken"');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Invalid JSON payload' });
+    expect(res.body.stack).toBeUndefined();
+  });
+
+  test('returns 500 without stack trace on unexpected server error', async () => {
+    const spy = jest.spyOn(Expense, 'create').mockRejectedValueOnce(new Error('DB failure'));
+
+    const res = await request(app).post('/api/expenses').send({
+      title: 'Tea',
+      amount: 20,
+      category: 'Food',
+      date: '2026-03-15',
+    });
+
+    spy.mockRestore();
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(res.body.stack).toBeUndefined();
+  });
+});
+
+describe('unknown routes', () => {
+  test('returns 404 with consistent error body', async () => {
+    const res = await request(app).get('/api/does-not-exist');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Route not found' });
+    expect(res.body.stack).toBeUndefined();
+  });
+});
+
+describe('GET /api/expenses', () => {
+  test('returns 200 with an empty array when no expenses exist', async () => {
+    const res = await request(app).get('/api/expenses');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  test('returns 200 with expenses sorted by date descending and amounts in rupees', async () => {
+    await request(app).post('/api/expenses').send({
+      title: 'Old Expense',
+      amount: 100.5,
+      category: 'Food',
+      date: '2026-01-10',
+    });
+    await request(app).post('/api/expenses').send({
+      title: 'Latest Expense',
+      amount: 250.25,
+      category: 'Travel',
+      date: '2026-03-20',
+    });
+
+    const res = await request(app).get('/api/expenses');
+
+    expect(res.status).toBe(200);
+    expect(res.body.length).toBe(2);
+    expect(res.body[0].title).toBe('Latest Expense');
+    expect(res.body[0].amount).toBe(250.25);
+    expect(res.body[0].date).toBe('2026-03-20');
+    expect(res.body[1].title).toBe('Old Expense');
+    expect(res.body[1].amount).toBe(100.5);
+    expect(res.body[1].date).toBe('2026-01-10');
+  });
+});
