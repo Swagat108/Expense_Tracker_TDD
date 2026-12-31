@@ -20,9 +20,15 @@ async function deleteExpense(req, res) {
   res.status(204).send();
 }
 
+async function getTotal(_req, res) {
+  const result = await expenseService.getTotal();
+  res.status(200).json(result);
+}
+
 module.exports = {
   createExpense,
   listExpenses,
   updateExpense,
   deleteExpense,
+  getTotal,
 };

@@ -255,3 +255,38 @@ describe('DELETE /api/expenses/:id', () => {
     expect(res.body).toEqual({ error: 'Expense not found' });
   });
 });
+
+describe('GET /api/expenses/total', () => {
+  test('returns 200 with total 0 when no expenses exist', async () => {
+    const res = await request(app).get('/api/expenses/total');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ total: 0 });
+  });
+
+  test('sums decimal amounts in paise accurately and returns 200', async () => {
+    await request(app).post('/api/expenses').send({
+      title: 'Item A',
+      amount: 0.1,
+      category: 'Misc',
+      date: '2026-04-01',
+    });
+    await request(app).post('/api/expenses').send({
+      title: 'Item B',
+      amount: 0.2,
+      category: 'Misc',
+      date: '2026-04-02',
+    });
+    await request(app).post('/api/expenses').send({
+      title: 'Lunch',
+      amount: 149.7,
+      category: 'Food',
+      date: '2026-04-03',
+    });
+
+    const res = await request(app).get('/api/expenses/total');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ total: 150 });
+  });
+});
