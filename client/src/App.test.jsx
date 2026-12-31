@@ -19,7 +19,7 @@ const sampleSummary = {
 
 describe('App', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     api.listExpenses.mockResolvedValue(sampleExpenses);
     api.getTotal.mockResolvedValue({ total: 250.5 });
     api.getMonthlySummary.mockResolvedValue(sampleSummary);
