@@ -1,6 +1,7 @@
+const mongoose = require('mongoose');
 const Expense = require('../models/expense.model');
 const { fromPaise } = require('../utils/money');
-const { validateExpenseInput } = require('../utils/validation');
+const { validateExpenseInput, validateExpensePatch } = require('../utils/validation');
 const { AppError } = require('../utils/errors');
 
 function toResponse(doc) {
@@ -32,9 +33,31 @@ async function listExpenses() {
   return docs.map(toResponse);
 }
 
+function assertValidObjectId(id) {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError(400, 'Invalid expense id');
+  }
+}
+
+async function updateExpense(id, input) {
+  assertValidObjectId(id);
+  const update = validateOrThrow(validateExpensePatch, input);
+  const updated = await Expense.findByIdAndUpdate(
+    id,
+    { $set: update },
+    { new: true, runValidators: true }
+  ).lean();
+  if (!updated) {
+    throw new AppError(404, 'Expense not found');
+  }
+  return toResponse(updated);
+}
+
 module.exports = {
   toResponse,
   validateOrThrow,
+  assertValidObjectId,
   createExpense,
   listExpenses,
+  updateExpense,
 };
