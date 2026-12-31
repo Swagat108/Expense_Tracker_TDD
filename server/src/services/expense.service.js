@@ -54,7 +54,11 @@ async function updateExpense(id, input) {
 }
 
 async function deleteExpense(id) {
-  await Expense.findByIdAndDelete(id);
+  assertValidObjectId(id);
+  const deleted = await Expense.findByIdAndDelete(id).lean();
+  if (!deleted) {
+    throw new AppError(404, 'Expense not found');
+  }
 }
 
 module.exports = {
