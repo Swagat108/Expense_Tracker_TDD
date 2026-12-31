@@ -239,4 +239,19 @@ describe('DELETE /api/expenses/:id', () => {
     const deleted = await Expense.findById(created.body.id).lean();
     expect(deleted).toBeNull();
   });
+
+  test('returns 400 for invalid expense id', async () => {
+    const res = await request(app).delete('/api/expenses/invalid-id');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Invalid expense id' });
+  });
+
+  test('returns 404 when expense to delete does not exist', async () => {
+    const missingId = new mongoose.Types.ObjectId().toString();
+    const res = await request(app).delete(`/api/expenses/${missingId}`);
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Expense not found' });
+  });
 });
