@@ -25,10 +25,16 @@ async function getTotal(_req, res) {
   res.status(200).json(result);
 }
 
+async function getMonthlySummary(req, res) {
+  const summary = await expenseService.getMonthlySummary(req.query.month);
+  res.status(200).json(summary);
+}
+
 module.exports = {
   createExpense,
   listExpenses,
   updateExpense,
   deleteExpense,
   getTotal,
+  getMonthlySummary,
 };

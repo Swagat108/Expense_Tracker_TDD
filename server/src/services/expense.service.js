@@ -1,8 +1,12 @@
 const mongoose = require('mongoose');
 const Expense = require('../models/expense.model');
 const { fromPaise } = require('../utils/money');
-const { calculateTotalPaise } = require('../utils/summary');
-const { validateExpenseInput, validateExpensePatch } = require('../utils/validation');
+const { calculateTotalPaise, summarizeMonth } = require('../utils/summary');
+const {
+  validateExpenseInput,
+  validateExpensePatch,
+  validateMonth,
+} = require('../utils/validation');
 const { AppError } = require('../utils/errors');
 
 function toResponse(doc) {
@@ -67,6 +71,15 @@ async function getTotal() {
   return { total: fromPaise(calculateTotalPaise(docs)) };
 }
 
+async function getMonthlySummary(month) {
+  const validMonth = validateOrThrow(validateMonth, month);
+  const docs = await Expense.find(
+    { date: { $gte: `${validMonth}-01`, $lte: `${validMonth}-31` } },
+    { amountPaise: 1, category: 1, date: 1, _id: 0 }
+  ).lean();
+  return summarizeMonth(docs, validMonth);
+}
+
 module.exports = {
   toResponse,
   validateOrThrow,
@@ -76,4 +89,5 @@ module.exports = {
   updateExpense,
   deleteExpense,
   getTotal,
+  getMonthlySummary,
 };
