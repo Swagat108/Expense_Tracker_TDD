@@ -10,7 +10,13 @@ async function listExpenses(_req, res) {
   res.status(200).json(expenses);
 }
 
+async function updateExpense(req, res) {
+  const expense = await expenseService.updateExpense(req.params.id, req.body);
+  res.status(200).json(expense);
+}
+
 module.exports = {
   createExpense,
   listExpenses,
+  updateExpense,
 };

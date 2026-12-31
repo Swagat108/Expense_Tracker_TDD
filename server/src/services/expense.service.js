@@ -1,6 +1,6 @@
 const Expense = require('../models/expense.model');
 const { fromPaise } = require('../utils/money');
-const { validateExpenseInput } = require('../utils/validation');
+const { validateExpenseInput, validateExpensePatch } = require('../utils/validation');
 const { AppError } = require('../utils/errors');
 
 function toResponse(doc) {
@@ -32,9 +32,20 @@ async function listExpenses() {
   return docs.map(toResponse);
 }
 
+async function updateExpense(id, input) {
+  const update = validateOrThrow(validateExpensePatch, input);
+  const updated = await Expense.findByIdAndUpdate(
+    id,
+    { $set: update },
+    { new: true, runValidators: true }
+  ).lean();
+  return toResponse(updated);
+}
+
 module.exports = {
   toResponse,
   validateOrThrow,
   createExpense,
   listExpenses,
+  updateExpense,
 };
