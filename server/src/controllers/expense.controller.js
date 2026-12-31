@@ -15,8 +15,14 @@ async function updateExpense(req, res) {
   res.status(200).json(expense);
 }
 
+async function deleteExpense(req, res) {
+  await expenseService.deleteExpense(req.params.id);
+  res.status(204).send();
+}
+
 module.exports = {
   createExpense,
   listExpenses,
   updateExpense,
+  deleteExpense,
 };

@@ -53,6 +53,10 @@ async function updateExpense(id, input) {
   return toResponse(updated);
 }
 
+async function deleteExpense(id) {
+  await Expense.findByIdAndDelete(id);
+}
+
 module.exports = {
   toResponse,
   validateOrThrow,
@@ -60,4 +64,5 @@ module.exports = {
   createExpense,
   listExpenses,
   updateExpense,
+  deleteExpense,
 };
