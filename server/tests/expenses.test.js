@@ -172,4 +172,52 @@ describe('PATCH /api/expenses/:id', () => {
     expect(saved.category).toBe('Food');
     expect(saved.date).toBe('2026-04-01');
   });
+
+  test('returns 400 for invalid expense id', async () => {
+    const res = await request(app)
+      .patch('/api/expenses/not-a-valid-id')
+      .send({ title: 'Updated' });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Invalid expense id' });
+  });
+
+  test('returns 404 when expense to update does not exist', async () => {
+    const missingId = new mongoose.Types.ObjectId().toString();
+    const res = await request(app)
+      .patch(`/api/expenses/${missingId}`)
+      .send({ title: 'Updated' });
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Expense not found' });
+  });
+
+  test('returns 400 and leaves document unchanged when patch attempts to change id or has invalid field', async () => {
+    const created = await request(app).post('/api/expenses').send({
+      title: 'Original',
+      amount: 100,
+      category: 'Food',
+      date: '2026-04-01',
+    });
+
+    const invalidPatches = [
+      { id: new mongoose.Types.ObjectId().toString() },
+      { _id: new mongoose.Types.ObjectId().toString() },
+      { title: 'New Title', amount: -10 },
+      {},
+    ];
+
+    for (const patch of invalidPatches) {
+      const res = await request(app)
+        .patch(`/api/expenses/${created.body.id}`)
+        .send(patch);
+
+      expect(res.status).toBe(400);
+      expect(typeof res.body.error).toBe('string');
+    }
+
+    const saved = await Expense.findById(created.body.id).lean();
+    expect(saved.title).toBe('Original');
+    expect(saved.amountPaise).toBe(10000);
+  });
 });
