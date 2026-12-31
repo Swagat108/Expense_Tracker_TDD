@@ -141,3 +141,35 @@ describe('GET /api/expenses', () => {
     expect(res.body[1].date).toBe('2026-01-10');
   });
 });
+
+describe('PATCH /api/expenses/:id', () => {
+  test('partially updates an expense atomically and returns 200 with rupee amount', async () => {
+    const created = await request(app).post('/api/expenses').send({
+      title: 'Lunch',
+      amount: 150,
+      category: 'Food',
+      date: '2026-04-01',
+    });
+
+    const res = await request(app)
+      .patch(`/api/expenses/${created.body.id}`)
+      .send({
+        title: '  Team Lunch  ',
+        amount: 325.75,
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      id: created.body.id,
+      title: 'Team Lunch',
+      amount: 325.75,
+      category: 'Food',
+      date: '2026-04-01',
+    });
+
+    const saved = await Expense.findById(created.body.id).lean();
+    expect(saved.amountPaise).toBe(32575);
+    expect(saved.category).toBe('Food');
+    expect(saved.date).toBe('2026-04-01');
+  });
+});
