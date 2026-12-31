@@ -290,3 +290,74 @@ describe('GET /api/expenses/total', () => {
     expect(res.body).toEqual({ total: 150 });
   });
 });
+
+describe('GET /api/expenses/summary', () => {
+  test('returns empty summary for a month with no expenses', async () => {
+    const res = await request(app).get('/api/expenses/summary?month=2026-05');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      month: '2026-05',
+      total: 0,
+      count: 0,
+      byCategory: {},
+    });
+  });
+
+  test('covers first/last day, leap day, different years, multiple categories, and decimal amounts', async () => {
+    const entries = [
+      { title: 'Prev Month End', amount: 100, category: 'Food', date: '2024-01-31' },
+      { title: 'First Day', amount: 0.1, category: 'Food', date: '2024-02-01' },
+      { title: 'Mid Month', amount: 19.99, category: 'Travel', date: '2024-02-15' },
+      { title: 'Second Travel', amount: 10.01, category: 'Travel', date: '2024-02-20' },
+      { title: 'Leap Day', amount: 0.2, category: 'Food', date: '2024-02-29' },
+      { title: 'Next Month Start', amount: 200, category: 'Food', date: '2024-03-01' },
+      { title: 'Different Year', amount: 500, category: 'Food', date: '2025-02-14' },
+    ];
+
+    for (const entry of entries) {
+      await request(app).post('/api/expenses').send(entry);
+    }
+
+    const feb2024 = await request(app).get('/api/expenses/summary?month=2024-02');
+    expect(feb2024.status).toBe(200);
+    expect(feb2024.body).toEqual({
+      month: '2024-02',
+      total: 30.3,
+      count: 4,
+      byCategory: {
+        Food: 0.3,
+        Travel: 30,
+      },
+    });
+
+    const feb2025 = await request(app).get('/api/expenses/summary?month=2025-02');
+    expect(feb2025.status).toBe(200);
+    expect(feb2025.body).toEqual({
+      month: '2025-02',
+      total: 500,
+      count: 1,
+      byCategory: {
+        Food: 500,
+      },
+    });
+  });
+
+  test('returns 400 with consistent error body for missing or invalid month', async () => {
+    const urls = [
+      '/api/expenses/summary',
+      '/api/expenses/summary?month=',
+      '/api/expenses/summary?month=2026-00',
+      '/api/expenses/summary?month=2026-13',
+      '/api/expenses/summary?month=2026-1',
+      '/api/expenses/summary?month=2026-01-01',
+    ];
+
+    for (const url of urls) {
+      const res = await request(app).get(url);
+      expect(res.status).toBe(400);
+      expect(typeof res.body.error).toBe('string');
+      expect(res.body.stack).toBeUndefined();
+    }
+  });
+});
