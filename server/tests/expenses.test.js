@@ -221,3 +221,37 @@ describe('PATCH /api/expenses/:id', () => {
     expect(saved.amountPaise).toBe(10000);
   });
 });
+
+describe('DELETE /api/expenses/:id', () => {
+  test('deletes an existing expense and returns 204 with empty body', async () => {
+    const created = await request(app).post('/api/expenses').send({
+      title: 'Coffee',
+      amount: 80,
+      category: 'Food',
+      date: '2026-04-02',
+    });
+
+    const res = await request(app).delete(`/api/expenses/${created.body.id}`);
+
+    expect(res.status).toBe(204);
+    expect(res.text).toBe('');
+
+    const deleted = await Expense.findById(created.body.id).lean();
+    expect(deleted).toBeNull();
+  });
+
+  test('returns 400 for invalid expense id', async () => {
+    const res = await request(app).delete('/api/expenses/invalid-id');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Invalid expense id' });
+  });
+
+  test('returns 404 when expense to delete does not exist', async () => {
+    const missingId = new mongoose.Types.ObjectId().toString();
+    const res = await request(app).delete(`/api/expenses/${missingId}`);
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Expense not found' });
+  });
+});
