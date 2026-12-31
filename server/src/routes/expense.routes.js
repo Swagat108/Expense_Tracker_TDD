@@ -5,6 +5,7 @@ const router = express.Router();
 
 router.post('/', expenseController.createExpense);
 router.get('/', expenseController.listExpenses);
+router.get('/total', expenseController.getTotal);
 router.patch('/:id', expenseController.updateExpense);
 router.delete('/:id', expenseController.deleteExpense);
 
