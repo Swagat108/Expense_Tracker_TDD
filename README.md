@@ -52,55 +52,6 @@ Expense Tracker/
     └── coverage-server.svg
 ```
 
-## Setup
-
-### 1. Environment Variables
-
-Copy the example files and fill in your MongoDB connection string (never commit `.env`):
-
-```bash
-cp server/.env.example server/.env
-cp client/.env.example client/.env
-```
-
-`server/.env.example`:
-
-```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/expense-tracker
-CLIENT_ORIGIN=http://localhost:5173
-```
-
-`client/.env.example`:
-
-```env
-VITE_API_BASE_URL=/api
-```
-
-### 2. Install Dependencies
-
-```bash
-cd server && npm install
-cd ../client && npm install
-```
-
-## Run Commands
-
-Start the server and client in separate terminals:
-
-```bash
-# Server (development with nodemon)
-cd server && npm run dev
-
-# Server (production)
-cd server && npm start
-
-# Client (Vite dev server with /api proxy to localhost:5000)
-cd client && npm run dev
-
-# Client (production build)
-cd client && npm run build
-```
 
 ## Test Commands
 
