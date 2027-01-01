@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="340" viewBox="0 0 820 340" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+  <rect width="820" height="340" rx="10" fill="#0f172a"/>
+  <rect x="0" y="0" width="820" height="44" rx="10" fill="#1e293b"/>
+  <rect x="0" y="34" width="820" height="10" fill="#1e293b"/>
+  <circle cx="22" cy="22" r="6" fill="#ef4444"/>
+  <circle cx="42" cy="22" r="6" fill="#f59e0b"/>
+  <circle cx="62" cy="22" r="6" fill="#22c55e"/>
+  <text x="86" y="27" fill="#e2e8f0" font-size="13" font-weight="600">client: npm run test:coverage (Vitest + v8)</text>
+  <text x="24" y="72" fill="#4ade80" font-size="13" font-weight="700">PASS</text>
+  <text x="68" y="72" fill="#cbd5e1" font-size="13">Test Files: 5 passed (5)  |  Tests: 21 passed (21)</text>
+  <line x1="24" y1="88" x2="796" y2="88" stroke="#334155" stroke-width="1"/>
+  <text x="24" y="110" fill="#94a3b8" font-size="12" font-weight="700">File</text>
+  <text x="350" y="110" fill="#94a3b8" font-size="12" font-weight="700">% Stmts</text>
+  <text x="440" y="110" fill="#94a3b8" font-size="12" font-weight="700">% Branch</text>
+  <text x="535" y="110" fill="#94a3b8" font-size="12" font-weight="700">% Funcs</text>
+  <text x="620" y="110" fill="#94a3b8" font-size="12" font-weight="700">% Lines</text>
+  <text x="700" y="110" fill="#94a3b8" font-size="12" font-weight="700">Uncovered</text>
+  <line x1="24" y1="120" x2="796" y2="120" stroke="#334155" stroke-width="1"/>
+  <rect x="20" y="126" width="780" height="24" rx="4" fill="#1e293b"/>
+  <text x="24" y="143" fill="#4ade80" font-size="12" font-weight="700">All files</text>
+  <text x="356" y="143" fill="#4ade80" font-size="12" font-weight="700">99.48</text>
+  <text x="450" y="143" fill="#4ade80" font-size="12" font-weight="700">97.84</text>
+  <text x="550" y="143" fill="#4ade80" font-size="12" font-weight="700">100</text>
+  <text x="628" y="143" fill="#4ade80" font-size="12" font-weight="700">99.48</text>
+  <text x="24" y="172" fill="#e2e8f0" font-size="12">src/App.jsx</text>
+  <text x="356" y="172" fill="#86efac" font-size="12">98.37</text>
+  <text x="450" y="172" fill="#86efac" font-size="12">89.47</text>
+  <text x="550" y="172" fill="#86efac" font-size="12">100</text>
+  <text x="628" y="172" fill="#86efac" font-size="12">98.37</text>
+  <text x="708" y="172" fill="#fbbf24" font-size="12">88-89</text>
+  <text x="24" y="196" fill="#e2e8f0" font-size="12">src/api/expensesApi.js</text>
+  <text x="366" y="196" fill="#86efac" font-size="12">100</text>
+  <text x="460" y="196" fill="#86efac" font-size="12">100</text>
+  <text x="550" y="196" fill="#86efac" font-size="12">100</text>
+  <text x="638" y="196" fill="#86efac" font-size="12">100</text>
+  <text x="24" y="220" fill="#e2e8f0" font-size="12">src/components/ExpenseForm.jsx</text>
+  <text x="366" y="220" fill="#86efac" font-size="12">100</text>
+  <text x="460" y="220" fill="#86efac" font-size="12">100</text>
+  <text x="550" y="220" fill="#86efac" font-size="12">100</text>
+  <text x="638" y="220" fill="#86efac" font-size="12">100</text>
+  <text x="24" y="244" fill="#e2e8f0" font-size="12">src/components/ExpenseList.jsx</text>
+  <text x="366" y="244" fill="#86efac" font-size="12">100</text>
+  <text x="460" y="244" fill="#86efac" font-size="12">100</text>
+  <text x="550" y="244" fill="#86efac" font-size="12">100</text>
+  <text x="638" y="244" fill="#86efac" font-size="12">100</text>
+  <text x="24" y="268" fill="#e2e8f0" font-size="12">src/components/MonthlySummary.jsx</text>
+  <text x="366" y="268" fill="#86efac" font-size="12">100</text>
+  <text x="460" y="268" fill="#86efac" font-size="12">100</text>
+  <text x="550" y="268" fill="#86efac" font-size="12">100</text>
+  <text x="638" y="268" fill="#86efac" font-size="12">100</text>
+  <text x="24" y="292" fill="#e2e8f0" font-size="12">src/utils/format.js</text>
+  <text x="366" y="292" fill="#86efac" font-size="12">100</text>
+  <text x="460" y="292" fill="#86efac" font-size="12">100</text>
+  <text x="550" y="292" fill="#86efac" font-size="12">100</text>
+  <text x="638" y="292" fill="#86efac" font-size="12">100</text>
+  <line x1="24" y1="308" x2="796" y2="308" stroke="#334155" stroke-width="1"/>
+  <text x="24" y="325" fill="#94a3b8" font-size="11">Threshold: 90% global (lines, branches, functions, statements) — PASSED</text>
+</svg>
